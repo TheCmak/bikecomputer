@@ -13,6 +13,7 @@ kicad/*.lck
 kicad/bikecomp_rev0_routed.kicad_pcb
 kicad/bikecomp_rev1_routed.kicad_pcb
 kicad/bikecomp_rev2_routed.kicad_pcb
+kicad/bikecomp_rev3_routed.kicad_pcb
 kicad/*.step
 kicad/tools/board_gen_rev3.py
 __pycache__/

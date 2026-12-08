@@ -52,7 +52,7 @@ Pitfalls:
 - Through-hole buzzer BZ1 (bottom) pads at (6,57) and (11,57) poke through to the top — keep top parts clear.
 - Mounting holes H1/H2 (x 0–5 / 48–53, y 37.5–42.5) and H3 (x 0–5, y 61.5–66.5).
 - Freerouting sometimes hugs the board edge (copper_edge_clearance) — fix with postfix/nudge rather than re-routing.
-- Save a `bikecomp_revN_routed.kicad_pcb` copy before regenerating.
+- Save a `bikecomp_revN_routed.kicad_pcb` copy before regenerating (only the latest one is tracked in git; older copies are .gitignored).
 
 ## Current design (rev 4)
 - nRF52840 (MDBT50Q-1MV2) ANT+/BLE + USB; FC-135 32.768 kHz crystal (ANT needs ≤50 ppm).
@@ -68,7 +68,8 @@ Pitfalls:
 - Buttons SW2–SW4 PTS810 in the bottom strip. USB-C: Amphenol 124019772112A IP68 (bottom, edge-centred), 5.1k CC pull-downs (no PD).
 
 ## Open items before ordering
-- Rev 4 (BQ25895 + solar + JSTs) routing/DRC/fab regeneration — check `kicad/drc_final.json` date vs board; `kicad/fab/` may still be rev 3.
+- Rev 4 is routed: 0 unconnected, 0 electrical DRC errors (109 cosmetic silk/lib warnings). `kicad/fab/` + `bikecomp-fab.zip` match rev 4. Backup copy: `kicad/bikecomp_rev4_routed.kicad_pcb`.
+- 3 A path routed at 0.6 mm with short 0.25–0.4 mm neck-downs at the QFN/TSSOP pins; consider widening/pouring BAT/VBUS on outer layers for a cooler 1C charge.
 - Display FPC pinouts + contact side (Good Display spec PDFs return 403 — get from seller).
 - Patch-antenna feed position; GPS RF trace width for JLC 4-layer stack-up.
 - VEML7700 custom footprint pin-1 orientation.

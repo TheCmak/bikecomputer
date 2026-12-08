@@ -24,9 +24,10 @@ Board: 53 x 115 mm, 4-layer (JLCPCB). All bottom-terminated parts on the top (di
 
 - `mainboard-design.md` — design spec, outline, net list notes
 - `bom-mainboard.csv`, `digikey-cart-mainboard.csv` — BOM (CAD pricing; many prices estimated)
-- `kicad/bikecomp.kicad_pcb` — current board
-- `kicad/bikecomp_rev3_routed.kicad_pcb` — last fully routed revision (BQ24074 charger, before 1C/solar changes)
-- `kicad/fab/`, `kicad/bikecomp-fab.zip` — gerbers/drill/pos for the routed revision
+- `kicad/bikecomp.kicad_pcb` — current board (rev 4, routed, DRC: 0 unconnected / 0 electrical errors)
+- `kicad/bikecomp_rev4_routed.kicad_pcb` — backup of the routed rev 4
+- `kicad/fab/`, `kicad/bikecomp-fab.zip` — gerbers/drill/pos for rev 4
+- `kicad/renders/` — top/bottom renders
 - `kicad/tools/` — Python generators: `board_gen.py` (netlist + placement), `specctra.py` / `dsn_prep.py` (Freerouting round-trip), DRC fix-up scripts, `make_bom.py`
 
 ## Regenerating
