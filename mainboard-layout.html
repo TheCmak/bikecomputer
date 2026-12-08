@@ -1,0 +1,99 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  .wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+  .view{flex:1 1 300px;max-width:440px}
+  h3{margin:0 0 6px;font-size:14px;color:var(--foreground)}
+  p.note{margin:6px 0 0;font-size:12px;color:var(--muted-foreground)}
+  svg{width:100%;height:auto;display:block}
+  .disp{fill:none;stroke:#3fbf5f;stroke-width:.5;stroke-dasharray:2 1.2}
+  .pcb{fill:color-mix(in srgb,var(--accent) 12%,transparent);stroke:#e0453a;stroke-width:.6}
+  .z{stroke-width:.3;rx:.8}
+  .t{font-size:2.3px;fill:var(--foreground);font-family:inherit}
+  .s{font-size:1.8px;fill:var(--muted-foreground)}
+  .dim{stroke:var(--muted-foreground);stroke-width:.2}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted-foreground);margin-top:10px}
+  .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+</style></head><body>
+<div class="wrap">
+  <div class="view">
+    <h3>Top side (display / buttons side), front view</h3>
+    <svg viewBox="-8 -6 70 128">
+      <rect class="disp" x="0" y="0" width="53" height="95"/>
+      <text class="s" x="1" y="-1.5">display 53 × 95</text>
+      <path class="pcb" d="M17 5 H36 V70 H53 V115 H0 V70 H17 Z"/>
+      <!-- stem: FPC + booster -->
+      <rect class="z" x="18.5" y="7" width="16" height="6" fill="#3b82f633" stroke="#3b82f6"/>
+      <text class="t" x="19.2" y="10.8">FPC 24 "D"</text>
+      <rect class="z" x="18.5" y="14.5" width="7.5" height="5" fill="#3b82f633" stroke="#3b82f6"/>
+      <text class="s" x="19" y="17.6">FPC6 touch</text>
+      <rect class="z" x="27" y="14.5" width="7.5" height="5" fill="#3b82f633" stroke="#3b82f6"/>
+      <text class="s" x="27.4" y="17.6">FPC6 light</text>
+      <rect class="z" x="18.5" y="21" width="16" height="14" fill="#a855f733" stroke="#a855f7"/>
+      <text class="t" x="19.5" y="27">E-ink booster</text>
+      <text class="s" x="19.5" y="30">L 10µH, Si1308,</text>
+      <text class="s" x="19.5" y="32.3">3× MBR0530, caps</text>
+      <!-- block behind display -->
+      <rect class="z" x="1.5" y="72" width="16" height="10" fill="#f59e0b33" stroke="#f59e0b"/>
+      <text class="t" x="2.3" y="76.5">Charger +</text><text class="s" x="2.3" y="79.5">DW01A/FS8205</text>
+      <rect class="z" x="19" y="72" width="15" height="10" fill="#f59e0b33" stroke="#f59e0b"/>
+      <text class="t" x="19.8" y="76.5">TPS63802</text><text class="s" x="19.8" y="79.5">3V3 + 0.47µH</text>
+      <rect class="z" x="35.5" y="72" width="16" height="10" fill="#10b98133" stroke="#10b981"/>
+      <text class="t" x="36.3" y="76.5">MAX17048</text><text class="s" x="36.3" y="79.5">PAM8904E</text>
+      <rect class="z" x="1.5" y="84" width="8" height="8" fill="#10b98133" stroke="#10b981"/>
+      <text class="s" x="2" y="88.4">BMP581</text><text class="s" x="2" y="90.6">(edge, vent)</text>
+      <rect class="z" x="11" y="84" width="14" height="8" fill="#f59e0b33" stroke="#f59e0b"/>
+      <text class="s" x="11.6" y="88.6">2× TPS22918</text>
+      <rect class="z" x="34" y="84" width="17.5" height="25" fill="#3b82f633" stroke="#3b82f6"/>
+      <text class="t" x="35" y="90">MDBT50Q</text><text class="s" x="35" y="93">nRF52840</text>
+      <text class="s" x="35" y="95.3">+ 32 kHz Y1</text>
+      <rect class="z" x="34" y="104" width="19" height="11" fill="none" stroke="#ef4444" stroke-dasharray="1 .6"/>
+      <text class="s" x="35" y="110.5">antenna keep-out</text>
+      <!-- exposed strip -->
+      <line class="dim" x1="-3" y1="95" x2="56" y2="95"/>
+      <text class="s" x="-7.5" y="105">20 mm</text><text class="s" x="-7.5" y="107.2">visible</text>
+      <circle cx="6" cy="105" r="2.8" fill="#64748b55" stroke="#64748b" stroke-width=".3"/>
+      <circle cx="14" cy="105" r="2.8" fill="#64748b55" stroke="#64748b" stroke-width=".3"/>
+      <circle cx="22" cy="105" r="2.8" fill="#64748b55" stroke="#64748b" stroke-width=".3"/>
+      <text class="s" x="9" y="111.5">3× buttons</text>
+      <rect class="z" x="26.5" y="97" width="6.8" height="2.4" fill="#eab30855" stroke="#eab308"/>
+      <text class="s" x="26" y="102">VEML7700</text>
+    </svg>
+    <p class="note">All bottom-terminated parts (module, QFN, DFN, LGA, chip inductors) are on this side, so one hot-air pass assembles them.</p>
+  </div>
+  <div class="view">
+    <h3>Bottom side (cell side), seen from the back</h3>
+    <svg viewBox="-8 -6 70 128">
+      <rect class="disp" x="0" y="0" width="53" height="95"/>
+      <path class="pcb" d="M17 5 H36 V70 H53 V115 H0 V70 H17 Z"/>
+      <rect x="17.2" y="8" width="18.6" height="66" rx="9" fill="#94a3b833" stroke="#94a3b8" stroke-width=".4"/>
+      <text class="t" x="20" y="40">18650</text><text class="s" x="19.6" y="43">Ø18.6 × 65</text>
+      <rect class="z" x="23" y="3" width="7" height="3" fill="#ef444433" stroke="#ef4444"/>
+      <text class="s" x="31" y="5">BAT+</text>
+      <rect class="z" x="23" y="75" width="7" height="3" fill="#ef444433" stroke="#ef4444"/>
+      <text class="s" x="31" y="77.5">BAT− (spring)</text>
+      <rect class="z" x="1" y="82" width="17.5" height="21" fill="#3b82f633" stroke="#3b82f6"/>
+      <text class="t" x="2" y="91">L76K GPS</text><text class="s" x="2" y="94">antenna must</text><text class="s" x="2" y="96.2">face the sky</text>
+      <rect class="z" x="34.5" y="82" width="17.5" height="21" fill="#3b82f633" stroke="#3b82f6"/>
+      <text class="t" x="35.5" y="91">XIAO</text><text class="s" x="35.5" y="94">ESP32-C3</text>
+      <rect class="z" x="21.5" y="108" width="10" height="7" fill="#64748b55" stroke="#64748b"/>
+      <text class="s" x="22.3" y="112">USB-C</text>
+      <circle cx="26.5" cy="96" r="6" fill="#10b98122" stroke="#10b981" stroke-width=".3"/>
+      <text class="s" x="23.5" y="96.6">piezo</text>
+      <rect class="z" x="50" y="72" width="3" height="8" fill="#f59e0b55" stroke="#f59e0b"/>
+      <text class="s" x="45" y="83">slide</text>
+      <rect class="z" x="1" y="105" width="9" height="5" fill="#a855f733" stroke="#a855f7"/>
+      <text class="s" x="1.6" y="108.3">SWD 2×5</text>
+    </svg>
+    <p class="note">Leaded parts and castellated breakouts only. Seen from the back, so left and right are mirrored relative to the front view.</p>
+  </div>
+</div>
+<div class="legend">
+  <span><i class="sw" style="background:#3fbf5f"></i>display outline</span>
+  <span><i class="sw" style="background:#e0453a"></i>PCB outline (53 mm max width)</span>
+  <span><i class="sw" style="background:#f59e0b"></i>power</span>
+  <span><i class="sw" style="background:#10b981"></i>sensors / bell</span>
+  <span><i class="sw" style="background:#3b82f6"></i>radios / connectors</span>
+  <span><i class="sw" style="background:#a855f7"></i>e-ink booster / debug</span>
+</div>
+</body></html>
