@@ -1,12 +1,12 @@
-# Bike computer main board generator (KiCad 9 pcbnew).
+# Bike computer main board generator (KiCad 10 pcbnew; also runs on 9).
 # The component/net tables below ARE the schematic for rev 0.
-# Run with KiCad's python:  "%LOCALAPPDATA%\Programs\KiCad\9.0\bin\python.exe" board_gen.py
+# Run with KiCad's python:  "%LOCALAPPDATA%\Programs\KiCad\10.0\bin\python.exe" board_gen.py
 import os, sys, json
 import pcbnew
 from pcbnew import VECTOR2I, FromMM as MM
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "bikecomp.kicad_pcb")
-FP = os.path.expandvars(r"%LOCALAPPDATA%\Programs\KiCad\9.0\share\kicad\footprints")
+FP = os.path.join(os.path.dirname(os.path.dirname(sys.executable)), "share", "kicad", "footprints")  # footprints of the KiCad that runs this script
 OX, OY = 100.0, 50.0          # board origin offset (mm)
 W, H = 53.0, 115.0            # board size
 DISP_H = 95.0                 # display covers y 0..95 on the top side
@@ -115,7 +115,7 @@ def fp_patch():
     p.SetPosition(VECTOR2I(MM(fx), 0)); fp.Add(p)
     import math
     z = pcbnew.ZONE(fp); z.SetIsRuleArea(True); z.SetLayer(pcbnew.F_Cu)
-    z.SetDoNotAllowCopperPour(True); z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(True)
+    (getattr(z, 'SetDoNotAllowZoneFills', None) or z.SetDoNotAllowCopperPour)(True); z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(True)
     z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False)
     ol = z.Outline(); ol.NewOutline()
     for k in range(16):
@@ -414,23 +414,37 @@ def load_fp(key):
     return f
 
 unknown_pads = []
+PAD_ALIAS = {"SH": "S1"}  # KiCad 10 library renamed USB-C shield pads S1 -> SH
+def trim_skrt(f):
+    """Alps SKRTLAE010 library land pattern leaves ~0.07 mm from the peg NPTHs (x=+-2.12, d=0.9)
+    to pads 1 and MP. Trim those pad edges so hole-to-copper is >= 0.25 mm (KiCad 10 DRC flags it)."""
+    for p in f.Pads():
+        x, y = pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y)
+        sgn = 1 if x > 0 else -1
+        if p.GetNumber() == "1":       # 0.75 x 1.8 at x=+-1.23: narrow 0.2 mm on the hole side
+            p.SetSize(VECTOR2I(MM(0.55), p.GetSize().y)); p.SetPosition(VECTOR2I(MM(x - sgn * 0.1), MM(y)))
+        elif p.GetNumber() == "MP":    # 1.3 x 0.9 at y=1.05: trim 0.1 mm off the top edge
+            p.SetSize(VECTOR2I(p.GetSize().x, MM(0.8))); p.SetPosition(VECTOR2I(MM(x), MM(y + 0.05)))
+
 for c in C:
     f = load_fp(c["fp"])
+    if c["fp"] == "SIDEBTN":
+        trim_skrt(f)
     f.SetReference(c["ref"]); f.SetValue(c["val"])
     board.Add(f)
     f.SetPosition(VECTOR2I(MM(OX + c["x"]), MM(OY + c["y"])))
     f.SetOrientationDegrees(c["rot"])
     if c["side"] == "B":
         f.Flip(f.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
-    padnames = {p.GetNumber() for p in f.Pads()}
+    padnames = {PAD_ALIAS.get(p.GetNumber(), p.GetNumber()) for p in f.Pads()}
     for pn, nn in c["pads"].items():
         if pn not in padnames:
             unknown_pads.append((c["ref"], pn))
     for p in f.Pads():
-        nn = c["pads"].get(p.GetNumber())
+        nn = c["pads"].get(PAD_ALIAS.get(p.GetNumber(), p.GetNumber()))
         if nn:
             p.SetNet(net(nn))
-        if c["ref"] == "J1" and p.GetNumber() == "S1":
+        if c["ref"] == "J1" and p.GetNumber() in ("S1", "SH"):
             p.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
 if unknown_pads:
     print("UNKNOWN PADS:", unknown_pads); sys.exit(1)

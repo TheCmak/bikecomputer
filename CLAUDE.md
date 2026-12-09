@@ -22,14 +22,14 @@ Companion PC app: BroomWagon (formerly ErgRide), repo `TheCmak/trainer-app` — 
 Key net classes: Default 0.15 mm; `Power` 0.35 mm; `HiCur` 0.6 mm (3 A charge path: VBUS, PMID, CHG_SW, VSYS, BAT, CELL_N, FS_D). Inner layers: In1 = GND plane, In2 = 3V3 plane (+GND region).
 
 ## Toolchain (Windows PC)
-- KiCad **9.0.8** (pinned, not 10). Python: `"$LOCALAPPDATA/Programs/KiCad/9.0/bin/python.exe"` (has `pcbnew`); CLI: `.../bin/kicad-cli.exe`.
+- KiCad **10.0.8** (9.0.8 still installed side-by-side as fallback; boards saved by 10 can't be opened in 9). Python: `"$LOCALAPPDATA/Programs/KiCad/10.0/bin/python.exe"` (has `pcbnew`); CLI: `.../bin/kicad-cli.exe`. `board_gen.py` takes footprints from whichever KiCad runs it.
 - Plain scripts (no pcbnew): `py -3.12`.
 - Freerouting CLI 2.6.0: `"$LOCALAPPDATA/freerouting/cli/freerouting-cli.exe"`.
 - Shell is git-bash; run from `kicad/`.
 
 ## Pipeline (run from kicad/)
 ```bash
-K="$LOCALAPPDATA/Programs/KiCad/9.0/bin"; KC="$K/kicad-cli.exe"
+K="$LOCALAPPDATA/Programs/KiCad/10.0/bin"; KC="$K/kicad-cli.exe"
 "$K/python.exe" tools/board_gen.py                                   # place + netlist
 "$KC" pcb drc --format json --severity-all -o drc0.json bikecomp.kicad_pcb
 py -3.12 tools/drcsum.py drc0.json shorting_items,clearance,courtyards_overlap,hole_clearance,solder_mask_bridge,copper_edge_clearance
@@ -37,21 +37,26 @@ py -3.12 tools/drcsum.py drc0.json shorting_items,clearance,courtyards_overlap,h
 cp bikecomp.kicad_pcb bikecomp_unrouted.kicad_pcb
 "$K/python.exe" tools/specctra.py bikecomp.kicad_pcb export bikecomp.dsn
 py -3.12 tools/dsn_prep.py bikecomp.dsn bikecomp_fr.dsn             # inner layers -> power planes
-"$LOCALAPPDATA/freerouting/cli/freerouting-cli.exe" -de bikecomp_fr.dsn -do bikecomp.ses -mp 40   # ~5-20 min, run in background
+timeout 3600 "$LOCALAPPDATA/freerouting/cli/freerouting-cli.exe" -de bikecomp_fr.dsn -do bikecomp.ses -mp 40 -mt 8   # ~10-30 min, run in background; -mt 8 parallelises the optimizer
 "$K/python.exe" tools/specctra.py bikecomp.kicad_pcb import bikecomp.ses   # imports tracks + refills zones
 "$K/python.exe" tools/minwidth.py bikecomp.kicad_pcb                 # allow 0.09 mm neck-downs (JLC multilayer min)
 "$KC" pcb drc --format json --severity-all -o drc_final.json bikecomp.kicad_pcb
 "$K/python.exe" tools/postfix.py bikecomp.kicad_pcb drc_final.json  # starved thermals -> full connect, edge vias
-# then re-run DRC; target: 0 unconnected, 0 electrical errors (silk/lib_footprint warnings are cosmetic)
+"$K/python.exe" tools/via_ring.py bikecomp.kicad_pcb                # fix vias with too-small annular ring
+# then re-run DRC (and postfix again if new starved_thermal appear); target: 0 unconnected, 0 electrical errors
+# (silk/lib_footprint warnings are cosmetic). Edge-hugging tracks: tools/edge_fix.py NET LAYER X_OLD X_NEW WIDTH
 ```
 Exports: gerbers (F/In1/In2/B Cu, paste, silk, mask, Edge.Cuts) + drill + pos into `kicad/fab/`, zipped to `kicad/bikecomp-fab.zip`; renders via `kicad-cli pcb render` into `kicad/renders/`; BOM via `py -3.12 tools/make_bom.py` (writes `bom-mainboard.csv`; prices table `M` inside the script, many are estimates).
 
-Helper scripts: `bbox.py` (footprint extents), `nudge.py` / `shift_x.py` / `neck_sda.py` (targeted post-route track fixes), `fpinfo.py` / `padnames.py` (inspect library footprints), `drcsum.py` (summarise DRC JSON).
+Helper scripts: `edge_fix.py` (move/narrow an edge-hugging track run), `via_ring.py` (annular-ring fix), `bbox.py` (footprint extents), `nudge.py` / `shift_x.py` / `neck_sda.py` (targeted post-route track fixes), `fpinfo.py` / `padnames.py` (inspect library footprints), `drcsum.py` (summarise DRC JSON).
 
 Pitfalls:
 - Through-hole buzzer BZ1 (bottom) pads at (6,57) and (11,57) poke through to the top — keep top parts clear.
 - Mounting holes H1/H2 (x 0–5 / 48–53, y 37.5–42.5) and H3 (x 0–5, y 61.5–66.5).
-- Freerouting sometimes hugs the board edge (copper_edge_clearance) — fix with postfix/nudge rather than re-routing.
+- Freerouting sometimes hugs the board edge (copper_edge_clearance) — fix with edge_fix/postfix/nudge rather than re-routing.
+- KiCad 10 pcbnew: `PCB_VIA.GetWidth()` needs a layer arg (`GetWidth(pcbnew.F_Cu)`); calling it bare pops a blocking assert dialog and the script hangs. Zone keepout `SetDoNotAllowCopperPour` → `SetDoNotAllowZoneFills`. USB-C library shield pads renamed `S1` → `SH` (aliased in board_gen).
+- Freerouting's optimizer can take >20 min single-threaded; a too-short `timeout` kills it before the .ses is written (import then returns False and the board looks unrouted).
+- SW1 (Alps SKRTLAE010) library pads are trimmed in board_gen (`trim_skrt`) to keep 0.25 mm from the peg NPTHs.
 - Save a `bikecomp_revN_routed.kicad_pcb` copy before regenerating (only the latest one is tracked in git; older copies are .gitignored).
 
 ## Current design (rev 4)
@@ -68,7 +73,7 @@ Pitfalls:
 - Buttons SW2–SW4 PTS810 in the bottom strip. USB-C: Amphenol 124019772112A IP68 (bottom, edge-centred), 5.1k CC pull-downs (no PD).
 
 ## Open items before ordering
-- Rev 4 is routed: 0 unconnected, 0 electrical DRC errors (109 cosmetic silk/lib warnings). `kicad/fab/` + `bikecomp-fab.zip` match rev 4. Backup copy: `kicad/bikecomp_rev4_routed.kicad_pcb`.
+- Rev 4 is routed **on KiCad 10**: 0 unconnected, 0 electrical DRC errors (165 cosmetic silk/lib warnings). `kicad/fab/` + `bikecomp-fab.zip` match. Backup copy: `kicad/bikecomp_rev4_routed.kicad_pcb`.
 - 3 A path routed at 0.6 mm with short 0.25–0.4 mm neck-downs at the QFN/TSSOP pins; consider widening/pouring BAT/VBUS on outer layers for a cooler 1C charge.
 - Display FPC pinouts + contact side (Good Display spec PDFs return 403 — get from seller).
 - Patch-antenna feed position; GPS RF trace width for JLC 4-layer stack-up.

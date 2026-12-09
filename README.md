@@ -24,7 +24,7 @@ Board: 53 x 115 mm, 4-layer (JLCPCB). All bottom-terminated parts on the top (di
 
 - `mainboard-design.md` — design spec, outline, net list notes
 - `bom-mainboard.csv`, `digikey-cart-mainboard.csv` — BOM (CAD pricing; many prices estimated)
-- `kicad/bikecomp.kicad_pcb` — current board (rev 4, routed, DRC: 0 unconnected / 0 electrical errors)
+- `kicad/bikecomp.kicad_pcb` — current board (rev 4, KiCad 10, routed, DRC: 0 unconnected / 0 electrical errors)
 - `kicad/bikecomp_rev4_routed.kicad_pcb` — backup of the routed rev 4
 - `kicad/fab/`, `kicad/bikecomp-fab.zip` — gerbers/drill/pos for rev 4
 - `kicad/renders/` — top/bottom renders
@@ -32,7 +32,7 @@ Board: 53 x 115 mm, 4-layer (JLCPCB). All bottom-terminated parts on the top (di
 
 ## Regenerating
 
-KiCad 9 Python + Freerouting CLI:
+KiCad 10 Python + Freerouting CLI (see CLAUDE.md for the full sequence incl. fix-up scripts):
 
 ```
 python tools/board_gen.py
